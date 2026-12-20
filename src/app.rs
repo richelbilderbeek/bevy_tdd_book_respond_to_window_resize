@@ -40,14 +40,14 @@ fn count_n_texts(app: &mut App) -> usize {
 fn get_text_text(app: &mut App) -> String {
     assert_eq!(count_n_texts(app), 1);
     let mut query = app.world_mut().query::<&Text2d>();
-    query.single_mut(app.world_mut()).0.clone()
+    query.single_mut(app.world_mut()).unwrap().0.clone()
 }
 
 fn respond_to_window_resize(
     mut q: Query<&mut Text2d>,
-    mut resize_reader: EventReader<bevy::window::WindowResized>,
+    mut resize_reader: MessageReader<bevy::window::WindowResized>,
 ) {
-    let mut text = q.single_mut();
+    let mut text = q.single_mut().unwrap();
     for e in resize_reader.read() {
         text.0 = format!("{:.1} x {:.1}", e.width, e.height);
     }
@@ -59,7 +59,7 @@ mod tests {
 
     #[test]
     fn test_can_create_app() {
-        create_app();
+        let _app = create_app();
     }
 
     #[test]
@@ -88,7 +88,7 @@ mod tests {
         app.update();
 
         //Resize the window
-        app.world_mut().send_event(bevy::window::WindowResized {
+        app.world_mut().write_message(bevy::window::WindowResized {
             window: Entity::PLACEHOLDER,
             width: 100.0,
             height: 100.0,
